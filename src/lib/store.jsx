@@ -3,12 +3,14 @@ import { usePersistentState, clearAll, load, save, SCHEMA_VERSION, ACTIVE_PROFIL
 import { EXERCISES, seedWorkouts, seedSessions, isSampleWorkout } from './seed';
 import { uid } from './utils';
 import { CATALOG } from './catalog';
+import { buildSession, lastLoadsFrom } from './session';
+import { unlockAudio, keepAwake } from './audio';
 
 /*
   Arquitetura de dados (localStorage, prefixo "forja:")
   ─ profile        { name, sex, weight, height, age, activity, goal, onboarded }
   ─ exercises      [{ id, name, group, instructions, videoUrl, custom }]
-  ─ workouts       [{ id, name, focus, color, createdAt, renewedFrom?, blocks: [Block] }]
+  ─ workouts       [{ id, name, focus, color (legado, não usado), createdAt, renewedFrom?, blocks: [Block] }]
        Block       { id, type: 'single'|'triset', label?, rest (s), sets? (rodadas do circuito), items: [{ exerciseId, sets, reps, load }] }
                   'triset' = circuito de 2 a 6 exercícios: Bi-set (2), Tri-set (3), Série gigante (4+)
   ─ sessions       [{ id, workoutId, workoutName, startedAt, endedAt, durationSec, volume, entries: [{ exerciseId, name, sets: [{ reps, load, done }] }] }]
@@ -58,6 +60,7 @@ export function StoreProvider({ children }) {
     profile, setProfile, exercises, setExercises, workouts, setWorkouts, sessions, setSessions,
     activeSession, setActiveSession, snoozes, setSnoozes, diet, setDiet,
     exById: (id) => exMap.get(id),
+    startWorkout: (w) => { unlockAudio(); keepAwake(true); setActiveSession(buildSession(w, (id) => exMap.get(id), lastLoadsFrom(sessions))); },
     upsertWorkout: (w) => setWorkouts((all) => (all.some((x) => x.id === w.id) ? all.map((x) => (x.id === w.id ? w : x)) : [...all, w])),
     deleteWorkout: (id) => setWorkouts((all) => all.filter((x) => x.id !== id)),
     addExercise: (e) => setExercises((all) => [...all, e]),

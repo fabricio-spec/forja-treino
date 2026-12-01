@@ -12,7 +12,7 @@ const CORE_EQ = {
   prancha: 'Peso corporal', 'abdominal-supra': 'Peso corporal', 'elevacao-pernas': 'Peso corporal', 'abdominal-polia': 'Polia', pallof: 'Polia',
 };
 export const equipmentOf = (e) => e.equipment || CORE_EQ[e.id] || 'Outros';
-export const EQUIP_FILTERS = ['Todos', ...EQUIPMENT];
+export { EQUIPMENT };
 
 /** Filtra por grupo, equipamento e busca (português e inglês, todas as palavras). Os exercícios do perfil vêm primeiro. */
 export function filterExercises(list, { q = '', group = 'Todos', equip = 'Todos' } = {}) {

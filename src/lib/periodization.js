@@ -1,7 +1,8 @@
+// Ciclo de 6 meses: aviso a partir de 150 dias, renovação a partir de 180.
 import { daysBetween } from './utils';
 
-export const PERIOD_DAYS = 180;
-export const WARN_DAYS = 150;
+const PERIOD_DAYS = 180;
+const WARN_DAYS = 150;
 
 export function periodStatus(workout, snoozes = {}) {
   const age = daysBetween(workout.createdAt);
@@ -11,14 +12,6 @@ export function periodStatus(workout, snoozes = {}) {
   if (age >= WARN_DAYS) return { level: 'soon', age, snoozed, left: PERIOD_DAYS - age };
   return { level: 'ok', age, snoozed, left: PERIOD_DAYS - age };
 }
-
-export const STIMULUS_TIPS = [
-  { title: 'Mude a faixa de repetições', text: 'Se você treinou 8–12 reps, faça um bloco de 4–6 semanas com 5–8 reps e cargas maiores (ou 15–20 reps para resistência).' },
-  { title: 'Controle a cadência', text: 'Use 3 s na descida e 1 s de pausa no alongamento. O mesmo peso fica mais desafiador e o estímulo muda.' },
-  { title: 'Técnicas de intensidade', text: 'Inclua drop-set ou rest-pause na última série dos exercícios principais, 1 a 2 vezes por treino.' },
-  { title: 'Reorganize em Tri-sets', text: 'Agrupe exercícios acessórios em Tri-sets para aumentar a densidade do treino e reduzir o tempo de sessão.' },
-  { title: 'Troque o ângulo', text: 'Inclinado no lugar do reto, unilateral no lugar do bilateral, polia no lugar do halter.' },
-];
 
 /** Sugere trocas: para cada exercício, outro do mesmo grupo que ainda não está na ficha. */
 export function swapSuggestions(workout, library) {

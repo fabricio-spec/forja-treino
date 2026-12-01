@@ -10,7 +10,7 @@ export const TABS = [
 
 export default function BottomNav({ tab, onChange, badge }) {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-ink-950/92 backdrop-blur-xl border-t border-ink-800"
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-ink-950/90 backdrop-blur-xl border-t border-ink-850"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} aria-label="Navegação principal">
       <ul className="max-w-lg mx-auto grid grid-cols-5">
         {TABS.map(({ id, label, icon: Icon }) => {
@@ -18,10 +18,10 @@ export default function BottomNav({ tab, onChange, badge }) {
           return (
             <li key={id}>
               <button onClick={() => onChange(id)} aria-current={on ? 'page' : undefined}
-                className={`relative w-full h-16 flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${on ? 'text-lime' : 'text-ink-400'}`}>
-                <span className={`relative grid place-items-center w-11 h-7 rounded-full transition ${on ? 'bg-lime-soft' : ''}`}>
-                  <Icon size={21} strokeWidth={on ? 2.4 : 2} />
-                  {badge?.[id] ? <span className="absolute -top-0.5 right-1.5 w-2.5 h-2.5 rounded-full bg-warn ring-2 ring-ink-950" /> : null}
+                className={`w-full h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? 'text-lime' : 'text-ink-400'}`}>
+                <span className="relative">
+                  <Icon size={22} strokeWidth={on ? 2.2 : 1.8} />
+                  {badge?.[id] ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-warn" /> : null}
                 </span>
                 {label}
               </button>

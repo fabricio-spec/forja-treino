@@ -19,7 +19,7 @@ npm run build:single # um único HTML em dist-single/ (prévia/compartilhamento)
 |---|---|
 | `profile` | `{ name, sex, weight, height, age, activity, goal, onboarded }` |
 | `exercises` | `[{ id, name, group, instructions, videoUrl, custom }]` |
-| `workouts` | `[{ id, name, focus, color, createdAt, renewedFrom?, blocks: Block[] }]` |
+| `workouts` | `[{ id, name, focus, createdAt, renewedFrom?, blocks: Block[] }]` |
 | Block | `{ id, type: 'single' \| 'triset', rest, sets?, items: [{ exerciseId, sets, reps, load }] }` |
 | `sessions` | `[{ id, workoutId, workoutName, startedAt, endedAt, durationSec, volume, entries: [{ exerciseId, name, sets: [{ reps, load, done }] }] }]` |
 | `activeSession` | sessão em andamento (sobrevive a recarregar) com `steps[]`, `idx` e `rest: { endsAt, total }` |
@@ -35,10 +35,17 @@ npm run build:single # um único HTML em dist-single/ (prévia/compartilhamento)
 
 ```
 src/
-  lib/        storage, store (contexto), seed (exercícios + exemplos), session, nutrition, periodization, audio, utils, images
-  components/ ui, BottomNav, YouTubeEmbed, ProfileForm
-  screens/    Workouts, WorkoutEditor, WorkoutSession, Library, Nutrition, Progress, Onboarding
-  assets/bg/  fotos do Pexels (ver CREDITS.md)
+  App.jsx       abas + editor de ficha + sessão ativa
+  components/   ui.jsx (Button, Card, Header, List/Row, Sheet, Stepper, Segmented, Confirm...), pickers, perfil, backup
+  screens/      Home, Workouts, WorkoutEditor, WorkoutSession, Library, Nutrition, Progress, Onboarding
+  lib/          store (estado + ações), storage (localStorage/perfis), session, nutrition, periodization, nav, utils
+  assets/       capa do cadastro (bg/) e demonstrações em 2 quadros (demo/)
 ```
+
+## Design
+
+Estilo Linear / Notas: fundo quase preto, um acento (lime `#c6ff3d`), fonte Inter, títulos em caixa normal.
+Sem slogans, textos de ajuda ou legendas secundárias: se uma tela precisa explicar, o layout está errado.
+Telas usam só os componentes de `components/ui.jsx`; azul (`volt`) e âmbar aparecem só em gráficos e alertas.
 
 Links de demonstração apontam para páginas do Gymkee (somente link, sem copiar o conteúdo).
