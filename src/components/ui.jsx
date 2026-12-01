@@ -1,65 +1,146 @@
-import { ArrowLeft, Minus, Plus } from 'lucide-react';
-import { goBack, useBackClose } from '../lib/nav';
+// Componentes de interface compartilhados. Toda tela é montada só com eles + Tailwind.
 import { useEffect } from 'react';
+import { ChevronLeft, ChevronRight, Minus, Plus, Search } from 'lucide-react';
+import { goBack, useBackClose } from '../lib/nav';
 
-export function Button({ variant = 'primary', size = 'md', className = '', children, ...rest }) {
-  const v = {
-    primary: 'bg-lime text-ink-950 hover:bg-lime-deep active:scale-[.98] font-semibold',
-    volt: 'bg-volt text-ink-950 font-semibold active:scale-[.98]',
-    ghost: 'bg-ink-800/80 text-ink-100 hover:bg-ink-700 border border-ink-700',
-    outline: 'border border-lime/60 text-lime hover:bg-lime-soft',
-    danger: 'bg-danger/15 text-danger border border-danger/40',
-    plain: 'text-ink-300 hover:text-ink-100',
-  }[variant];
-  const s = { sm: 'h-9 px-4 text-sm rounded-full', md: 'h-12 px-5 rounded-full', lg: 'h-14 px-6 text-lg rounded-full' }[size];
-  return (
-    <button className={`inline-flex items-center justify-center gap-2 transition disabled:opacity-40 ${v} ${s} ${className}`} {...rest}>
-      {children}
-    </button>
-  );
+const BUTTON = {
+  primary: 'bg-lime text-ink-950 font-semibold active:bg-lime-deep',
+  secondary: 'bg-ink-800 text-ink-100 active:bg-ink-700',
+  danger: 'bg-danger/15 text-danger',
+  plain: 'text-ink-300 active:text-ink-100',
+};
+const SIZE = { sm: 'h-9 px-3.5 text-sm', md: 'h-11 px-4', lg: 'h-12 px-5 text-[17px]' };
+
+export function Button({ variant = 'primary', size = 'md', className = '', ...rest }) {
+  return <button className={`inline-flex items-center justify-center gap-2 rounded-xl transition disabled:opacity-40 ${BUTTON[variant]} ${SIZE[size]} ${className}`} {...rest} />;
 }
 
-export const Card = ({ className = '', children, ...rest }) => (
-  <div className={`rounded-3xl bg-ink-900/85 border border-ink-800 backdrop-blur-md ${className}`} {...rest}>{children}</div>
-);
+export const Card = ({ className = '', ...rest }) => <div className={`rounded-2xl bg-ink-900 border border-ink-800 ${className}`} {...rest} />;
 
-export const Label = ({ children, className = '' }) => (
-  <span className={`text-[11px] uppercase tracking-[.14em] text-ink-400 font-medium ${className}`}>{children}</span>
-);
+/** Título de seção. */
+export const Label = ({ className = '', ...rest }) => <span className={`text-[13px] font-medium text-ink-400 ${className}`} {...rest} />;
+
+export const Pill = ({ tone = 'neutral', className = '', ...rest }) => {
+  const t = { neutral: 'bg-ink-800 text-ink-300', lime: 'bg-lime-soft text-lime', warn: 'bg-warn/15 text-warn' }[tone];
+  return <span className={`inline-flex items-center gap-1 h-6 px-2 rounded-md text-xs font-medium ${t} ${className}`} {...rest} />;
+};
+
+const INPUT = 'h-11 rounded-xl bg-ink-850 border border-ink-700 px-3.5 text-ink-100 placeholder:text-ink-500 focus:border-lime outline-none';
 
 export function Field({ label, id, className = '', ...rest }) {
   return (
     <label htmlFor={id} className={`flex flex-col gap-1.5 ${className}`}>
-      <Label>{label}</Label>
-      <input id={id} className="h-12 rounded-2xl bg-ink-850 border border-ink-700 px-4 text-ink-100 placeholder:text-ink-500 focus:border-lime outline-none" {...rest} />
+      {label && <Label>{label}</Label>}
+      <input id={id} className={INPUT} {...rest} />
     </label>
   );
 }
 
-export function Select({ label, id, children, ...rest }) {
+export function Select({ label, id, ...rest }) {
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5">
       <Label>{label}</Label>
-      <select id={id} className="h-12 rounded-2xl bg-ink-850 border border-ink-700 px-3 text-ink-100 focus:border-lime outline-none" {...rest}>{children}</select>
+      <select id={id} className={INPUT} {...rest} />
     </label>
   );
 }
 
-/** Campo numérico com botões grandes de − / + (fácil com uma mão). */
+export function SearchField({ id, value, onChange, placeholder = 'Buscar' }) {
+  return (
+    <label className="flex items-center gap-2 h-11 rounded-xl bg-ink-850 border border-ink-700 px-3.5 focus-within:border-lime">
+      <Search size={17} className="text-ink-400" />
+      <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+        className="flex-1 min-w-0 bg-transparent outline-none text-ink-100 placeholder:text-ink-500" />
+    </label>
+  );
+}
+
+/** Campo numérico com − / + grandes (fácil com uma mão). */
 export function Stepper({ label, value, onChange, step = 1, min = 0, suffix, id, compact = false }) {
-  const bw = compact ? 'w-8' : 'w-11';
   const set = (n) => onChange(Math.max(min, Math.round(n * 100) / 100));
+  const btn = `${compact ? 'w-8' : 'w-11'} shrink-0 h-full grid place-items-center active:bg-ink-700`;
   return (
     <div className="flex flex-col gap-1.5 min-w-0">
       {label && <Label>{label}</Label>}
-      <div className="flex items-center h-12 rounded-2xl bg-ink-850 border border-ink-700 overflow-hidden">
-        <button type="button" aria-label={`Diminuir ${label ?? ''}`} onClick={() => set((Number(value) || 0) - step)} className={`${bw} shrink-0 h-full grid place-items-center text-ink-300 active:bg-ink-700`}><Minus size={compact ? 15 : 18} /></button>
+      <div className="flex items-center h-11 rounded-xl bg-ink-850 border border-ink-700 overflow-hidden">
+        <button type="button" aria-label={`Diminuir ${label ?? ''}`} onClick={() => set((Number(value) || 0) - step)} className={`${btn} text-ink-300`}><Minus size={16} /></button>
         <input id={id} inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value.replace(',', '.'))} onBlur={(e) => set(Number(e.target.value) || 0)}
-          className={`num flex-1 min-w-0 w-full bg-transparent text-center font-display ${compact ? 'text-xl' : 'text-2xl'} font-bold text-ink-100 outline-none`} />
+          className={`num flex-1 min-w-0 w-full bg-transparent text-center font-semibold ${compact ? 'text-lg' : 'text-xl'} text-ink-100 outline-none`} />
         {suffix && <span className="text-xs text-ink-400 -ml-1 mr-1">{suffix}</span>}
-        <button type="button" aria-label={`Aumentar ${label ?? ''}`} onClick={() => set((Number(value) || 0) + step)} className={`${bw} shrink-0 h-full grid place-items-center text-lime active:bg-ink-700`}><Plus size={compact ? 15 : 18} /></button>
+        <button type="button" aria-label={`Aumentar ${label ?? ''}`} onClick={() => set((Number(value) || 0) + step)} className={`${btn} text-lime`}><Plus size={16} /></button>
       </div>
     </div>
+  );
+}
+
+/** Controle segmentado: options = [[valor, rótulo], ...]. */
+export function Segmented({ value, onChange, options, label, className = '' }) {
+  return (
+    <div role="tablist" aria-label={label} className={`grid grid-flow-col auto-cols-fr rounded-xl bg-ink-850 p-1 ${className}`}>
+      {options.map(([v, l]) => (
+        <button key={v} role="tab" aria-selected={value === v} onClick={() => onChange(v)}
+          className={`h-8 rounded-lg text-sm font-medium transition ${value === v ? 'bg-ink-700 text-ink-100' : 'text-ink-400'}`}>{l}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Lista agrupada no estilo Ajustes do iOS. */
+export const List = ({ className = '', ...rest }) => <ul className={`rounded-2xl bg-ink-900 border border-ink-800 divide-y divide-ink-800 overflow-hidden ${className}`} {...rest} />;
+
+/** Linha de lista: [left] título / detalhe [right]. Sem onClick vira só leitura. */
+export function Row({ left, title, detail, right, onClick, selected = false, chevron = !!onClick }) {
+  const body = (
+    <>
+      {left}
+      <span className="min-w-0 flex-1">
+        <span className="block text-ink-100 truncate">{title}</span>
+        {detail && <span className="num block text-[13px] text-ink-400 truncate">{detail}</span>}
+      </span>
+      {right}
+      {chevron && <ChevronRight size={17} className="text-ink-500 shrink-0" />}
+    </>
+  );
+  const cls = `w-full min-h-[52px] flex items-center gap-3 px-4 py-2.5 text-left ${selected ? 'bg-lime-soft' : ''}`;
+  return <li>{onClick ? <button type="button" onClick={onClick} className={`${cls} active:bg-ink-850`}>{body}</button> : <div className={cls}>{body}</div>}</li>;
+}
+
+/** Número grande + legenda curta. */
+export const Stat = ({ value, label }) => (
+  <div className="min-w-0">
+    <div className="num text-2xl font-semibold text-ink-100 truncate">{value}</div>
+    <div className="text-[13px] text-ink-400">{label}</div>
+  </div>
+);
+
+/** Confirmação inline para ações destrutivas. */
+export function Confirm({ text, label, onConfirm, onCancel }) {
+  return (
+    <div className="rounded-2xl border border-danger/40 bg-danger/10 p-3 flex flex-col gap-2.5">
+      {text && <p className="text-sm text-ink-200">{text}</p>}
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" onClick={onCancel}>Cancelar</Button>
+        <Button variant="danger" onClick={onConfirm}>{label}</Button>
+      </div>
+    </div>
+  );
+}
+
+export const BackButton = ({ onClick = goBack }) => (
+  <button onClick={onClick} className="h-10 -ml-2 pr-2 inline-flex items-center text-[17px] text-lime"><ChevronLeft size={24} /> Voltar</button>
+);
+
+/** Cabeçalho de tela: Voltar (true = histórico, função = ação própria, false = sem), título grande e ação à direita. */
+export function Header({ title, back = true, right, children }) {
+  return (
+    <header className="px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}>
+      <div className="h-10 flex items-center">{back && <BackButton onClick={back === true ? undefined : back} />}</div>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="min-w-0 text-[32px] leading-tight font-bold tracking-tight text-ink-100 [text-wrap:balance]">{title}</h1>
+        {right}
+      </div>
+      {children}
+    </header>
   );
 }
 
@@ -74,52 +155,15 @@ export function Sheet({ open, onClose, title, children, full = false }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Fechar" tabIndex={-1} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className={`rise relative w-full max-w-lg bg-ink-900 border-t border-x border-ink-700 rounded-t-[28px] flex flex-col ${full ? 'h-[94dvh]' : 'max-h-[88dvh]'}`}
+      <button aria-label="Fechar" tabIndex={-1} className="absolute inset-0 bg-black/70" onClick={onClose} />
+      <div className={`rise relative w-full max-w-lg bg-ink-900 border-t border-ink-800 rounded-t-2xl flex flex-col ${full ? 'h-[94dvh]' : 'max-h-[88dvh]'}`}
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        <div className="flex items-center gap-2 px-4 pt-4 pb-3">
-          <button onClick={onClose} aria-label="Voltar" className="h-10 pl-2.5 pr-3.5 shrink-0 rounded-full bg-ink-800 inline-flex items-center gap-1 text-sm font-medium text-ink-200"><ArrowLeft size={18} /> Voltar</button>
-          <h2 className="flex-1 min-w-0 font-display text-xl font-bold uppercase tracking-wide text-ink-100 truncate text-center">{title}</h2>
-          <span className="w-[86px] shrink-0" aria-hidden="true" />
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 h-14 shrink-0">
+          <span><BackButton onClick={onClose} /></span>
+          <h2 className="font-semibold text-ink-100 truncate max-w-[60vw]">{title}</h2>
         </div>
-        <div className="overflow-y-auto px-5 pb-6 flex-1">{children}</div>
+        <div className="overflow-y-auto px-4 pb-6 flex-1">{children}</div>
       </div>
     </div>
   );
 }
-
-/** Botão Voltar no topo das telas (o Início fica na barra inferior). */
-export function NavButtons({ className = '', onBack = goBack }) {
-  return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <button onClick={onBack} className="h-10 pl-2.5 pr-3.5 rounded-full bg-ink-950/70 border border-ink-700 backdrop-blur inline-flex items-center gap-1 text-sm font-medium text-ink-100"><ArrowLeft size={18} /> Voltar</button>
-    </div>
-  );
-}
-
-/** Cabeçalho com foto escura de fundo. */
-export function Hero({ image, eyebrow, title, children, right, home = false }) {
-  return (
-    <header className="relative overflow-hidden" style={{ marginTop: 'calc(-1 * env(safe-area-inset-top, 0px))' }}>
-      <img src={image} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center opacity-90" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink-950/30 via-ink-950/55 to-ink-950" />
-      <div className="absolute inset-0 bg-[radial-gradient(120%_70%_at_100%_0%,#c6ff3d22,transparent_60%)]" />
-      <div className="relative px-5 pb-6" style={{ paddingTop: `calc(env(safe-area-inset-top, 0px) + ${home ? '2.25rem' : '1rem'})` }}>
-        {!home && <NavButtons className="mb-4" />}
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            {eyebrow && <Label className="text-lime/90">{eyebrow}</Label>}
-            <h1 className="font-display text-[44px] leading-[.95] font-extrabold uppercase text-ink-100 mt-1 [text-wrap:balance]">{title}</h1>
-          </div>
-          {right}
-        </div>
-        {children}
-      </div>
-    </header>
-  );
-}
-
-export const Pill = ({ tone = 'neutral', children, className = '' }) => {
-  const t = { neutral: 'bg-ink-800 text-ink-300', lime: 'bg-lime-soft text-lime', volt: 'bg-volt-soft text-volt', warn: 'bg-warn/15 text-warn', danger: 'bg-danger/15 text-danger' }[tone];
-  return <span className={`inline-flex items-center gap-1 h-6 px-2.5 rounded-full text-xs font-semibold ${t} ${className}`}>{children}</span>;
-};

@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { FOODS, macrosOf, kcalOf } from '../lib/foods';
-import { mealPlan } from '../lib/nutrition';
+import { mealPlan, MACRO_COLORS as COLORS } from '../lib/nutrition';
 import { Button, Card, Label, Stepper } from './ui';
 import FoodPicker from './FoodPicker';
 import { uid } from '../lib/utils';
 
-const COLORS = { kcal: '#eef2f5', p: '#c6ff3d', c: '#2fb8ff', f: '#ffb02e' };
 const blankMeals = () => [['Café da manhã', '07:00'], ['Almoço', '12:30'], ['Lanche', '16:00'], ['Jantar', '20:00']].map(([name, time]) => ({ id: uid('meal'), name, time, items: [] }));
 
 /** Metas efetivas: manuais (se definidas) ou as calculadas pelo perfil. */
@@ -39,8 +38,8 @@ export default function CustomPlan({ plan }) {
       {/* Metas */}
       <Card className="p-4 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <div><Label>Metas diárias</Label><div className="text-xs text-ink-500">{targets.manual ? 'Definidas por você' : 'Calculadas pelo seu perfil'}</div></div>
-          <Button size="sm" variant="ghost" onClick={() => { if (!diet.targets) setDiet((d) => ({ ...d, targets: { protein: plan.protein, carbs: plan.carbs, fat: plan.fat } })); setEditTargets((x) => !x); }}>
+          <Label>Metas do dia</Label>
+          <Button size="sm" variant="secondary" onClick={() => { if (!diet.targets) setDiet((d) => ({ ...d, targets: { protein: plan.protein, carbs: plan.carbs, fat: plan.fat } })); setEditTargets((x) => !x); }}>
             <Pencil size={14} /> {editTargets ? 'Fechar' : 'Ajustar'}
           </Button>
         </div>
@@ -51,18 +50,16 @@ export default function CustomPlan({ plan }) {
               <Stepper id="t-c" label="Carbo g" value={diet.targets.carbs} step={5} compact onChange={(v) => setDiet((d) => ({ ...d, targets: { ...d.targets, carbs: v } }))} />
               <Stepper id="t-f" label="Gordura g" value={diet.targets.fat} step={5} compact onChange={(v) => setDiet((d) => ({ ...d, targets: { ...d.targets, fat: v } }))} />
             </div>
-            <Button size="sm" variant="plain" onClick={() => { setDiet((d) => ({ ...d, targets: null })); setEditTargets(false); }}><RotateCcw size={14} /> Voltar às metas calculadas</Button>
+            <Button size="sm" variant="plain" onClick={() => { setDiet((d) => ({ ...d, targets: null })); setEditTargets(false); }}><RotateCcw size={14} /> Usar metas calculadas</Button>
           </div>
         )}
         <Bars totals={totals} targets={targets} />
       </Card>
 
       {!diet.meals.length ? (
-        <Card className="p-5 flex flex-col gap-3 text-center">
-          <p className="text-ink-200 font-semibold">Monte o seu plano alimentar</p>
-          <p className="text-sm text-ink-400">Comece com uma cópia do plano sugerido e ajuste, ou crie as refeições do zero escolhendo cada alimento.</p>
+        <Card className="p-4 flex flex-col gap-2">
           <Button onClick={copyAuto}><Copy size={16} /> Copiar plano sugerido</Button>
-          <Button variant="ghost" onClick={() => setMeals(blankMeals)}><Plus size={16} /> Começar do zero</Button>
+          <Button variant="secondary" onClick={() => setMeals(blankMeals)}><Plus size={16} /> Começar do zero</Button>
         </Card>
       ) : diet.meals.map((m, mi) => {
         const t = mealTotals(m);
@@ -70,23 +67,23 @@ export default function CustomPlan({ plan }) {
           <Card key={m.id} className="p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <input aria-label="Nome da refeição" value={m.name} onChange={(e) => patchMeal(m.id, { name: e.target.value })}
-                className="flex-1 min-w-0 h-10 bg-transparent font-display text-xl font-bold uppercase text-ink-100 outline-none border-b border-transparent focus:border-lime" />
+                className="flex-1 min-w-0 h-10 bg-transparent text-lg font-semibold text-ink-100 outline-none border-b border-transparent focus:border-lime" />
               <span className="flex gap-1 shrink-0">
                 <Mini label="Subir refeição" onClick={() => moveMeal(mi, -1)}><ArrowUp size={14} /></Mini>
                 <Mini label="Descer refeição" onClick={() => moveMeal(mi, 1)}><ArrowDown size={14} /></Mini>
                 <Mini label="Remover refeição" danger onClick={() => setMeals((ms) => ms.filter((x) => x.id !== m.id))}><Trash2 size={14} /></Mini>
               </span>
             </div>
-            <label className="flex items-center gap-2 -mt-1 text-xs text-ink-400">Horário
+            <label className="-mt-2">
               <input aria-label="Horário" type="time" value={m.time} onChange={(e) => patchMeal(m.id, { time: e.target.value })}
-                className="num w-[120px] h-9 rounded-xl bg-ink-850 border border-ink-700 px-2 text-sm text-ink-100" />
+                className="num w-[110px] h-8 rounded-lg bg-ink-850 border border-ink-700 px-2 text-sm text-ink-100" />
             </label>
             <ul className="flex flex-col gap-2">
               {m.items.map((it) => {
                 const food = foodOf(it.foodId);
                 const x = macrosOf(food, it.grams);
                 return (
-                  <li key={it.id} className="rounded-2xl bg-ink-850 border border-ink-800 p-2.5 flex flex-col gap-2">
+                  <li key={it.id} className="rounded-xl bg-ink-850 p-2.5 flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
                         <span className="block text-sm font-medium text-ink-100 truncate">{food?.name ?? 'Alimento removido'}</span>
@@ -100,7 +97,7 @@ export default function CustomPlan({ plan }) {
               })}
             </ul>
             <div className="flex items-center justify-between gap-2">
-              <Button size="sm" variant="outline" onClick={() => setPicker(m.id)}><Plus size={15} /> Alimento</Button>
+              <Button size="sm" variant="secondary" onClick={() => setPicker(m.id)}><Plus size={15} /> Alimento</Button>
               <span className="num text-xs text-ink-400">{Math.round(t.kcal)} kcal · P {Math.round(t.p)} · C {Math.round(t.c)} · G {Math.round(t.f)}</span>
             </div>
           </Card>
@@ -109,8 +106,8 @@ export default function CustomPlan({ plan }) {
 
       {diet.meals.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="ghost" onClick={() => setMeals((ms) => [...ms, { id: uid('meal'), name: 'Nova refeição', time: '12:00', items: [] }])}><Plus size={16} /> Refeição</Button>
-          <Button variant="plain" onClick={copyAuto}><Copy size={15} /> Recopiar sugerido</Button>
+          <Button variant="secondary" onClick={() => setMeals((ms) => [...ms, { id: uid('meal'), name: 'Nova refeição', time: '12:00', items: [] }])}><Plus size={16} /> Refeição</Button>
+          <Button variant="plain" onClick={copyAuto}><Copy size={15} /> Copiar sugerido</Button>
         </div>
       )}
 
@@ -141,5 +138,5 @@ function Bars({ totals, targets }) {
 }
 
 const Mini = ({ label, danger, ...p }) => (
-  <button aria-label={label} className={`w-8 h-8 shrink-0 rounded-xl grid place-items-center bg-ink-800 ${danger ? 'text-danger' : 'text-ink-300'}`} {...p} />
+  <button aria-label={label} className={`w-8 h-8 shrink-0 rounded-lg grid place-items-center bg-ink-800 ${danger ? 'text-danger' : 'text-ink-300'}`} {...p} />
 );

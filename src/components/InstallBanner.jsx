@@ -26,18 +26,18 @@ export default function InstallBanner() {
   const install = async () => { if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r?.outcome === 'accepted') close(); else force((n) => n + 1); };
 
   let body;
-  if (deferred) body = <button onClick={install} className="h-10 px-4 rounded-full bg-lime text-ink-950 font-semibold text-sm inline-flex items-center gap-2"><Download size={16} /> Instalar app</button>;
-  else if (inApp) body = <p className="text-sm text-ink-300">Abra este link no {isIOS ? 'Safari' : 'Chrome'} para instalar. Navegadores dentro de outros apps não permitem instalação.</p>;
-  else if (isIOS) body = <p className="text-sm text-ink-300">No Safari, toque em <Share size={14} className="inline -mt-1" /> <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>;
-  else body = <p className="text-sm text-ink-300">No Chrome, toque no menu <b>⋮</b> e depois em <b>Adicionar à tela inicial</b> → <b>Instalar</b>.</p>;
+  if (deferred) body = <button onClick={install} className="h-9 px-3.5 rounded-lg bg-lime text-ink-950 font-semibold text-sm inline-flex items-center gap-2"><Download size={16} /> Instalar</button>;
+  else if (inApp) body = <p className="text-sm text-ink-400">Abra no {isIOS ? 'Safari' : 'Chrome'} para instalar.</p>;
+  else if (isIOS) body = <p className="text-sm text-ink-400"><Share size={14} className="inline -mt-1" /> Compartilhar → Adicionar à Tela de Início</p>;
+  else body = <p className="text-sm text-ink-400">Menu ⋮ → Adicionar à tela inicial</p>;
 
   return (
-    <div className="rounded-3xl border border-lime/40 bg-lime-soft/30 p-4 flex gap-3 items-start">
+    <div className="rounded-2xl bg-ink-900 border border-ink-800 p-4 flex gap-3 items-start">
       <div className="flex-1 min-w-0 flex flex-col gap-2">
-        <span className="font-semibold text-ink-100">Instale o Forja no seu celular</span>
+        <span className="font-medium text-ink-100">Instalar o app</span>
         {body}
       </div>
-      <button onClick={close} aria-label="Dispensar" className="w-8 h-8 shrink-0 rounded-full bg-ink-800 grid place-items-center text-ink-400"><X size={16} /></button>
+      <button onClick={close} aria-label="Dispensar" className="w-8 h-8 shrink-0 -m-1 grid place-items-center text-ink-400"><X size={18} /></button>
     </div>
   );
 }

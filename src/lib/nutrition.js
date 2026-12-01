@@ -1,5 +1,7 @@
 // Cálculos nutricionais: Mifflin-St Jeor + fator de atividade + ajuste por objetivo.
 
+export const MACRO_COLORS = { kcal: '#eef2f5', p: '#c6ff3d', c: '#2fb8ff', f: '#ffb02e' };
+
 export const ACTIVITY = [
   { id: 'sedentario', label: 'Sedentário', hint: 'Pouco ou nenhum exercício', factor: 1.2 },
   { id: 'leve', label: 'Leve', hint: 'Treino 1–3x por semana', factor: 1.375 },
@@ -10,10 +12,10 @@ export const ACTIVITY = [
 
 // adj = ajuste sobre o gasto total; p/f = gramas por kg de peso corporal.
 export const GOALS = [
-  { id: 'hipertrofia', label: 'Hipertrofia', hint: 'Superávit para crescer', adj: 0.15, p: 2.0, f: 0.9 },
-  { id: 'massa-magra', label: 'Ganho de massa magra', hint: 'Superávit leve, pouco ganho de gordura', adj: 0.08, p: 2.2, f: 0.9 },
-  { id: 'cutting', label: 'Perda de peso (cutting)', hint: 'Déficit preservando músculo', adj: -0.2, p: 2.3, f: 0.8 },
-  { id: 'manutencao', label: 'Manutenção', hint: 'Manter peso e composição', adj: 0, p: 1.8, f: 1.0 },
+  { id: 'hipertrofia', label: 'Hipertrofia', adj: 0.15, p: 2.0, f: 0.9 },
+  { id: 'massa-magra', label: 'Ganho de massa magra', adj: 0.08, p: 2.2, f: 0.9 },
+  { id: 'cutting', label: 'Perda de peso (cutting)', adj: -0.2, p: 2.3, f: 0.8 },
+  { id: 'manutencao', label: 'Manutenção', adj: 0, p: 1.8, f: 1.0 },
 ];
 
 export function calcPlan(p) {

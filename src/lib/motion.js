@@ -59,4 +59,4 @@ export function fetchInstructions(exerciseId) {
   }
   return memo.get(id);
 }
-export const MOTION_CREDIT = { text: 'Animação: ExerciseDB por AscendAPI', url: 'https://ascendapi.com' };
+export const MOTION_CREDIT = { text: 'ExerciseDB por AscendAPI', url: 'https://ascendapi.com' };

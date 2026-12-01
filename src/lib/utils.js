@@ -43,8 +43,14 @@ export function youtubeId(url = '') {
 
 export const ytSearchUrl = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' execução correta')}`;
 
-/** Link aceito como mídia de exercício: YouTube ou arquivo direto (gif, imagem, mp4). */
-export const isValidMediaUrl = (u = '') => !!youtubeId(u) || /^https?:\/\/\S+\.(gif|png|jpe?g|webp|mp4|webm)(\?\S*)?$/i.test(u.trim());
+/** Link direto para arquivo de mídia (gif, imagem, mp4). */
+export const isMediaFile = (u = '') => /^https?:\/\/\S+\.(gif|png|jpe?g|webp|mp4|webm)(\?\S*)?$/i.test((u || '').trim());
+
+/** Link aceito como mídia de exercício: YouTube ou arquivo direto. */
+export const isValidMediaUrl = (u = '') => !!youtubeId(u) || isMediaFile(u);
 
 /** Nome do agrupamento conforme o número de exercícios do bloco. */
 export const circuitName = (n) => (n <= 1 ? 'Exercício' : n === 2 ? 'Bi-set' : n === 3 ? 'Tri-set' : 'Série gigante');
+
+/** Total de exercícios de uma ficha. */
+export const exerciseCount = (w) => w.blocks.reduce((t, b) => t + b.items.length, 0);
